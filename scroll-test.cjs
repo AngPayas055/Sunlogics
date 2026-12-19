@@ -1,4 +1,4 @@
-﻿const { chromium } = require("playwright");
+const { chromium } = require("playwright");
 const assert = require("node:assert/strict");
 (async () => {
   const b = await chromium.launch({
@@ -7,7 +7,7 @@ const assert = require("node:assert/strict");
   });
   try {
     const p = await b.newPage();
-    await p.goto(process.argv[2] || "http://localhost:3103", {
+    await p.goto(process.argv[2] || "http://localhost:3000", {
       waitUntil: "networkidle",
     });
     for (const [width, height] of [
@@ -16,6 +16,10 @@ const assert = require("node:assert/strict");
       [1024, 500],
       [960, 540],
       [1440, 768],
+      [380, 693],
+      [380, 760],
+      [360, 640],
+      [320, 568],
       [390, 844],
       [1920, 1080],
     ]) {
@@ -39,8 +43,10 @@ const assert = require("node:assert/strict");
           step + 1,
           { timeout: 3000 },
         );
+        if (width === 380 && height === 693 && step === 4)
+          await p.screenshot({ path: "nubia.png" });
         const [y, top, bottom] = await p.evaluate(() =>
-          [".tour", ".tour small", ".tour .switch"].map(
+          [".tour", ".tour small", ".visual > div:last-child"].map(
             (s, i) =>
               document.querySelector(s).getBoundingClientRect()[
                 i === 2 ? "bottom" : "top"
